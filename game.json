@@ -1,40 +1,41 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "2048 with Save",
-  "description": "Slide and merge number tiles to reach 2048, then save your board as an image file and load it later. Free to play in your browser.",
-  "about": "2048 with Save is the classic sliding number puzzle with one handy extra: you can keep any game for later. Every move slides all tiles on the 4x4 board, and two tiles with the same number merge into their sum. Keep combining until you build the 2048 tile, then carry on for an even higher score if you like.\n\nThe SAVE button downloads your current board as a small PNG picture that secretly holds the whole game, including your score. Press LOAD and pick that file to continue exactly where you left off, even days later. Your unfinished game and best score are also remembered automatically in this browser.\n\nIt is a relaxing yet tricky puzzle for anyone who likes numbers, planning ahead and beating their own record.",
-  "howToPlay": "Swipe anywhere on the screen, or use the arrow keys or W A S D, to move all tiles up, down, left or right at once. When two tiles with the same number collide, they merge into one tile worth their sum and add to your score. A new 2 or 4 appears after every move. Reach the 2048 tile to win; the game ends when the board is full and no merges are left. Press SAVE to download the board as a picture and LOAD to continue it later.",
+  "description": "Slide and merge number tiles to reach 2048. Every move saves itself, and you can keep any board as a picture file to load later.",
+  "about": "2048 with Save is a calm number puzzle on a 4x4 board. Every slide moves all the tiles at once, and two tiles with the same number merge into one worth their sum. Keep combining until you build the 2048 tile, then carry on for a bigger score if you like.\n\nYou never lose your progress: the game saves itself after every move, so you can close the page and press Continue later. Want to keep a special board? Press Save to download it as a PNG picture that also holds the whole game, score included. Open that picture with Load, or drop it on the board, to carry on from exactly that position, even on another device.\n\nFlat, colorful tiles, a light and a dark theme, one undo for slips, and your best score kept on this device make it a relaxing puzzle for anyone who likes planning ahead.",
+  "howToPlay": "Swipe on the screen, drag with the mouse, or use the arrow keys or W A S D to slide every tile up, down, left or right. Two equal tiles that meet merge into one and add their value to your score. After each move a new 2 or 4 appears. Build the 2048 tile to win, then keep going if you want. The game ends when the board is full and nothing can merge. Your game is saved automatically; Save downloads the board as a picture and Load opens it again.",
   "controls": [
     {
-      "input": "← ↑ → ↓ / WASD",
+      "input": "← ↑ → ↓ / W A S D",
       "action": "Slide the tiles"
     },
     {
-      "input": "Swipe",
-      "action": "Slide the tiles on touch screens (anywhere on the screen)"
+      "input": "Swipe / mouse drag",
+      "action": "Slide the tiles on touch screens or with the mouse"
     },
     {
-      "input": "Mouse drag",
-      "action": "Slide the tiles with the mouse"
+      "input": "U / Ctrl+Z",
+      "action": "Undo the last move"
     },
     {
-      "input": "Space",
-      "action": "Start a new game"
+      "input": "Esc / P",
+      "action": "Pause and resume"
     },
     {
-      "input": "Click / Tap",
-      "action": "Use the SAVE, LOAD and NEW GAME buttons"
+      "input": "Save / Load buttons",
+      "action": "Download the board as a picture, or open a saved picture"
     },
     {
       "input": "Drop a file",
-      "action": "Drop a saved PNG on the board to load it"
+      "action": "Drop a saved picture on the page to load it"
     }
   ],
   "tips": [
-    "Keep your biggest tile in one corner and build the rest of the board around it.",
-    "Use mostly two or three directions and avoid the one that pulls your big tile out of its corner.",
-    "Press SAVE before a risky move so you can load the file and try a different plan.",
-    "Keep a row full of large tiles so it does not shift when you slide sideways."
+    "Pick one corner for your biggest tile and build the other tiles around it.",
+    "Lean on two or three directions and avoid the one that drags your big tile out of its corner.",
+    "Press Save before a risky plan: if it goes wrong, load the picture and try another way.",
+    "Keep the row with your biggest tiles full so it does not shift when you slide sideways.",
+    "Undo only goes back one move, so think before using it."
   ],
   "faq": [
     {
@@ -42,12 +43,20 @@
       "answer": "Yes. It is completely free and runs in your browser with no sign-up or download."
     },
     {
-      "question": "Can I play it on my phone or tablet?",
-      "answer": "Yes. Swipe anywhere on the screen to move the tiles; the board resizes to fit your phone or tablet in portrait and landscape. SAVE and LOAD work too, and your current game is also kept automatically in this browser."
+      "question": "Do I lose my game if I close the page?",
+      "answer": "No. The game is saved on this device after every move. Open it again and press Continue to pick up where you left off."
     },
     {
-      "question": "How does saving work?",
-      "answer": "SAVE downloads a PNG image that contains your board and score. Press LOAD and pick that file (or drop it onto the board) to restore that game at any time."
+      "question": "How does the Save button work?",
+      "answer": "Save downloads a PNG picture of your board that also stores the game and score. Press Load (or Open file on the main menu) and pick that picture, or drop it on the board, to continue from that position."
+    },
+    {
+      "question": "Can I play it on my phone or tablet?",
+      "answer": "Yes. Swipe on the screen to slide the tiles; the board fits phones and tablets in portrait and landscape, and Save and Load work there too."
+    },
+    {
+      "question": "Can I undo a move?",
+      "answer": "Yes, you can undo your last move with the Undo button, U or Ctrl+Z. It works once per move, so the puzzle stays a challenge."
     }
   ],
   "category": "Puzzle",
@@ -67,10 +76,5 @@
     "screenshots/1.png",
     "screenshots/2.png",
     "screenshots/3.png"
-  ],
-  "exclude": [
-    "style/main.scss",
-    "style/helpers.scss",
-    ".jshintrc"
   ]
 }
