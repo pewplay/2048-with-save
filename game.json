@@ -3,7 +3,7 @@
   "title": "2048 with Save",
   "description": "Slide and merge number tiles to reach 2048. Every move saves itself, and you can keep any board as a picture file to load later.",
   "about": "2048 with Save is a calm number puzzle on a 4x4 board. Every slide moves all the tiles at once, and two tiles with the same number merge into one worth their sum. Keep combining until you build the 2048 tile, then carry on for a bigger score if you like.\n\nYou never lose your progress: the game saves itself after every move, so you can close the page and press Continue later. Want to keep a special board? Press Save to download it as a PNG picture that also holds the whole game, score included. Open that picture with Load, or drop it on the board, to carry on from exactly that position, even on another device.\n\nFlat, colorful tiles, a light and a dark theme, one undo for slips, and your best score kept on this device make it a relaxing puzzle for anyone who likes planning ahead.",
-  "howToPlay": "Swipe on the screen, drag with the mouse, or use the arrow keys or W A S D to slide every tile up, down, left or right. Two equal tiles that meet merge into one and add their value to your score. After each move a new 2 or 4 appears. Build the 2048 tile to win, then keep going if you want. The game ends when the board is full and nothing can merge. Your game is saved automatically; Save downloads the board as a picture and Load opens it again.",
+  "howToPlay": "Swipe on the screen, drag with the mouse, or use the arrow keys or W A S D to slide every tile up, down, left or right. Two equal tiles that meet merge into one and add their value to your score. After each move a new 2 or 4 appears. Build the 2048 tile to win, then keep going if you want. The game ends when the board is full and nothing can merge. Your game is saved automatically; Save downloads the board as a picture and Load opens it again. Press M for sound. Moves, merges, pauses and the end of the game are announced to screen readers.",
   "controls": [
     {
       "input": "← ↑ → ↓ / W A S D",
@@ -28,6 +28,10 @@
     {
       "input": "Drop a file",
       "action": "Drop a saved picture on the page to load it"
+    },
+    {
+      "input": "M",
+      "action": "Sound on or off"
     }
   ],
   "tips": [

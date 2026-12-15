@@ -41,7 +41,8 @@
   const hudEl = $('hud'), scoreEl = $('score'), bestEl = $('best'), toolsEl = $('tools'), topbar = document.querySelector('.topbar');
   const btnUndo = $('btn-undo'), btnSave = $('btn-save'), btnLoad = $('btn-load'), btnPause = $('btn-pause'), btnSound = $('btn-sound');
   const startEl = $('start'), overlay = $('overlay'), ovTitle = $('ov-title'), ovText = $('ov-text'), actionsEl = $('actions');
-  const toastEl = $('toast'), fileEl = $('file'), recordEl = $('record');
+  const toastEl = $('toast'), fileEl = $('file'), recordEl = $('record'), srStatus = $('sr-status');
+  const announce = msg => { srStatus.textContent = ''; requestAnimationFrame(() => { srStatus.textContent = msg; }); };
 
   // ── stato ──
   let cells = new Array(N * N).fill(null);   // {id, v}
@@ -51,7 +52,7 @@
   let undoSnap = null;
   let state = 'menu';                         // menu | playing | paused | won | over
   let soundOn = store.get('sound', true) !== false;
-  let panelPrimary = null;
+  let panelPrimary = null, panelPrimaryEl = null;
   const els = new Map();
   let dying = [], dyingTimer = 0;
   let geo = { B: 300, g: 10, cs: 62 };
@@ -97,7 +98,7 @@
     const before = snapshot();
     const next = new Array(N * N).fill(null);
     const slides = [], births = [], dead = [];
-    let gained = 0, changed = false, top = 0;
+    let gained = 0, changed = false, top = 0; const mergedVals = [];
     for (let k = 0; k < N; k++) {
       const idx = lineIdx(dir, k);
       const list = idx.map(i => cells[i]).filter(Boolean);
@@ -111,7 +112,7 @@
           slides.push({ id: t.id, to }, { id: u.id, to });
           dead.push(t.id, u.id);
           births.push({ tile: m, at: to, kind: 'merge' });
-          gained += m.v; top = Math.max(top, m.v);
+          gained += m.v; top = Math.max(top, m.v); mergedVals.push(m.v);
           changed = true;
           q++;
         } else {
@@ -121,7 +122,7 @@
         }
       }
     }
-    if (!changed) { nudge(dir); return; }
+    if (!changed) { nudge(dir); announce('No tiles can slide ' + ['up','right','down','left'][dir] + '.'); return; }
     cells = next;
     score += gained;
     moves++;
@@ -144,6 +145,9 @@
       setTimeout(showOver, SLIDE + 320);
       return;
     }
+    announce(mergedVals.length
+      ? 'Merged ' + mergedVals.join(' and ') + '. Score ' + score.toLocaleString('en-US') + ', largest tile ' + maxTile() + '. Game saved.'
+      : 'Slid ' + ['up','right','down','left'][dir] + '. Score ' + score.toLocaleString('en-US') + ', largest tile ' + maxTile() + '. Game saved.');
     persist();
   }
 
@@ -157,6 +161,7 @@
     state = 'playing';
     persist();
     hideAll();
+    announce('New game. Two tiles on the board. Slide with the arrow keys, W A S D, or a swipe. Your game saves itself after every move.');
   }
   function undo() {
     if (!undoSnap || (state !== 'playing' && state !== 'over')) return;
@@ -171,6 +176,7 @@
     persist();
     hideAll();
     sfx.undo();
+    announce('Move undone. Score ' + score.toLocaleString('en-US') + ', largest tile ' + maxTile() + '.');
   }
 
   // ── salvataggio automatico ──
@@ -198,6 +204,7 @@
     updateHud();
     state = 'playing';
     hideAll();
+    announce('Continued your saved game. Score ' + score.toLocaleString('en-US') + ', largest tile ' + maxTile() + '.');
     if (!canMove()) { state = 'over'; persist(); setTimeout(showOver, 300); }
   }
 
@@ -449,7 +456,8 @@
       });
     }, 'image/png');
   }
-  function openFile() { fileEl.value = ''; fileEl.click(); }
+  let openingFile = false;
+  function openFile() { openingFile = true; fileEl.value = ''; fileEl.click(); setTimeout(() => { openingFile = false; }, 60000); }
   function loadFile(file) {
     if (!file) return;
     file.arrayBuffer().then(buf => {
@@ -508,8 +516,10 @@
     win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.07, i * 0.09)); },
     over() { [392, 330, 262].forEach((f, i) => tone(f, 0.25, 'sine', 0.06, i * 0.12)); }
   };
+  let soundReady = false;
   function setSound(on) {
     soundOn = on; store.set('sound', on);
+    if (soundReady) announce(on ? 'Sound on.' : 'Sound off.');
     btnSound.setAttribute('aria-pressed', String(on));
     btnSound.setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
   }
@@ -519,32 +529,35 @@
     ovTitle.textContent = eyebrow;
     ovText.textContent = text;
     actionsEl.textContent = '';
-    panelPrimary = null;
+    panelPrimary = null; panelPrimaryEl = null;
     buttons.forEach(b => {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'pp-btn' + (b.primary ? ' primary' : '');
       el.textContent = b.label;
       press(el, b.fn);
-      if (b.primary) panelPrimary = b.fn;
+      if (b.primary) { panelPrimary = b.fn; panelPrimaryEl = el; }
       actionsEl.appendChild(el);
     });
     overlay.classList.remove('hidden');
+    if (panelPrimaryEl) panelPrimaryEl.focus();
   }
   function hideAll() { overlay.classList.add('hidden'); startEl.classList.add('hidden'); }
   function pause() {
     if (state !== 'playing') return;
     state = 'paused';
+    announce('Paused. Score ' + score.toLocaleString('en-US') + '. Your game is saved on this device.');
     showPanel('Paused', 'Score ' + score.toLocaleString('en-US') + '. Your game is saved on this device.', [
       { label: 'Resume', primary: true, fn: resume },
       { label: 'New game', fn: newGame },
       { label: 'Main menu', fn: openMenu }
     ]);
   }
-  function resume() { if (state === 'paused') { state = 'playing'; hideAll(); } }
+  function resume() { if (state === 'paused') { state = 'playing'; hideAll(); announce('Resumed. Score ' + score.toLocaleString('en-US') + ', largest tile ' + maxTile() + '.'); } }
   function showWin() {
     if (state !== 'won') return;
     sfx.win();
+    announce('You win. You built the 2048 tile in ' + moves + ' moves. Score ' + score.toLocaleString('en-US') + '.');
     showPanel('You win', 'You built the 2048 tile in ' + moves + ' moves. Keep going for a bigger score, or keep this board as a picture.', [
       { label: 'Keep going', primary: true, fn: () => { state = 'playing'; hideAll(); } },
       { label: 'Save picture', fn: saveFile },
@@ -554,6 +567,7 @@
   function showOver() {
     if (state !== 'over') return;
     sfx.over();
+    announce('No moves left. Final score ' + score.toLocaleString('en-US') + '.');
     const rec = score > 0 && score >= best ? ' New best!' : ' Best ' + best.toLocaleString('en-US') + '.';
     const list = [{ label: 'Play again', primary: true, fn: newGame }];
     if (undoSnap) list.push({ label: 'Undo last move', fn: undo });
@@ -577,6 +591,7 @@
     recordEl.textContent = best ? 'Best score: ' + best.toLocaleString('en-US') : '';
     startEl.classList.remove('hidden');
     startEl.scrollTop = 0;
+    announce('Main menu.' + (g ? ' Continue your saved game, score ' + g.score.toLocaleString('en-US') + ', best tile ' + Math.max(...g.cells) + '.' : '') + (best ? ' Best score ' + best.toLocaleString('en-US') + '.' : ''));
   }
 
   // ── disegnini delle schede (SVG, colori del tema) ──
@@ -610,6 +625,7 @@
   const KEYS = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 };
   document.addEventListener('keydown', e => {
     const onButton = e.target && e.target.tagName === 'BUTTON';
+    if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { setSound(!soundOn); return; }
     if (!startEl.classList.contains('hidden')) return;          // schermata iniziale: tastiera ai pulsanti
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
       e.preventDefault();
@@ -656,7 +672,7 @@
   press(btnLoad, openFile);
   press(btnPause, () => { if (state === 'playing') pause(); else if (state === 'paused') resume(); });
   press(btnSound, () => setSound(!soundOn));
-  fileEl.addEventListener('change', () => loadFile(fileEl.files && fileEl.files[0]));
+  fileEl.addEventListener('change', () => { openingFile = false; loadFile(fileEl.files && fileEl.files[0]); });
 
   // trascina un file salvato sulla pagina per caricarlo
   let dragDepth = 0;
@@ -673,12 +689,36 @@
   });
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (state !== 'menu') persist(); pause(); } });
+  window.addEventListener('blur', () => { if (!openingFile) pause(); });
+  window.addEventListener('focus', () => { setTimeout(() => { openingFile = false; }, 300); });
   window.addEventListener('pagehide', () => { if (state !== 'menu') persist(); });
   window.addEventListener('resize', layout);
   window.addEventListener('pewplay-theme', () => { repaintTiles(); if (state === 'menu') drawArts(); });
 
+  // disposizioni deterministiche per screenshot e prove headless: non toccano record né salvataggio
+  const ARRANGE = {
+    1: { score: 1240, moves: 64, cells: [2,4,8,2, 4,16,32,4, 2,8,64,16, 0,4,128,256] },
+    2: { score: 9860, moves: 212, cells: [2,4,8,16, 32,64,128,256, 512,256,128,64, 0,8,4,1024] },
+    3: { score: 17420, moves: 301, cells: [1024,1024,4,2, 512,256,128,64, 32,16,8,4, 2,0,4,8] }
+  };
+  window.__2048WithSave = {
+    arrange(n) {
+      const a = ARRANGE[n]; if (!a) return false;
+      settle(); fromValues(a.cells.slice());
+      score = a.score; moves = a.moves; won = a.cells.some(v => v >= 2048); undoSnap = null;
+      state = 'playing'; hideAll(); rebuild(null); layout();
+      scoreEl.textContent = score.toLocaleString('en-US');
+      bestEl.textContent = Math.max(best, score).toLocaleString('en-US');
+      btnUndo.disabled = true;
+      return true;
+    },
+    state() {
+      return { cells: values(), score, best, moves, state, won, soundOn, undo: !!undoSnap };
+    }
+  };
+
   // ── avvio ──
-  setSound(soundOn);
+  setSound(soundOn); soundReady = true;
   layout();
   updateHud();
   openMenu();

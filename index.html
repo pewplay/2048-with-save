@@ -13,7 +13,7 @@
 </head>
 <body>
   <main id="app">
-    <div id="hud" class="hud" aria-live="polite">
+    <div id="hud" class="hud">
       <div class="stat"><span class="stat-label">Score</span><span id="score" class="stat-value">0</span></div>
       <div class="stat"><span class="stat-label">Best</span><span id="best" class="stat-value">0</span></div>
     </div>
@@ -27,7 +27,7 @@
       </button>
     </div>
 
-    <div id="board" class="board" role="grid" aria-label="Number board">
+    <div id="board" class="board" aria-hidden="true">
       <div id="cells" class="cells" aria-hidden="true"></div>
       <div id="tiles" class="tiles"></div>
       <div id="drop" class="drop hidden">Drop your save picture here</div>
@@ -49,6 +49,7 @@
     </div>
 
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
     <input id="file" class="file" type="file" accept="image/png,.png" tabindex="-1" aria-hidden="true">
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
@@ -85,7 +86,7 @@
     </section>
 
     <div id="overlay" class="pp-overlay hidden">
-      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+      <div class="pp-panel" role="dialog" aria-modal="true" aria-labelledby="ov-name" aria-describedby="ov-text">
         <div class="pp-head">
           <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#6a4af0"/><rect x="9" y="9" width="16" height="16" rx="4" fill="#ffffff"/><rect x="27" y="9" width="16" height="16" rx="4" fill="#5fd0b8"/><rect x="9" y="27" width="16" height="16" rx="4" fill="#f4b63f"/><rect x="27" y="27" width="16" height="16" rx="4" fill="#e6e1fb"/><path d="M35 30.5v7m-3.2-3.2 3.2 3.2 3.2-3.2" fill="none" stroke="#6a4af0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
