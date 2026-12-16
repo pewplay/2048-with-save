@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "2048 with Save",
   "description": "Slide and merge number tiles to reach 2048. Every move saves itself, and you can keep any board as a picture file to load later.",
-  "about": "2048 with Save is a calm number puzzle on a 4x4 board. Every slide moves all the tiles at once, and two tiles with the same number merge into one worth their sum. Keep combining until you build the 2048 tile, then carry on for a bigger score if you like.\n\nYou never lose your progress: the game saves itself after every move, so you can close the page and press Continue later. Want to keep a special board? Press Save to download it as a PNG picture that also holds the whole game, score included. Open that picture with Load, or drop it on the board, to carry on from exactly that position, even on another device.\n\nFlat, colorful tiles, a light and a dark theme, one undo for slips, and your best score kept on this device make it a relaxing puzzle for anyone who likes planning ahead.",
-  "howToPlay": "Swipe on the screen, drag with the mouse, or use the arrow keys or W A S D to slide every tile up, down, left or right. Two equal tiles that meet merge into one and add their value to your score. After each move a new 2 or 4 appears. Build the 2048 tile to win, then keep going if you want. The game ends when the board is full and nothing can merge. Your game is saved automatically; Save downloads the board as a picture and Load opens it again. Press M for sound. Moves, merges, pauses and the end of the game are announced to screen readers.",
+  "about": "2048 with Save is a calm number puzzle on a 4x4 board, played on a deep teal table. Every slide moves all the tiles at once, and two tiles with the same number merge into one worth their sum, climbing from cream and mint through teal and blue to the gold 2048 tile. Keep combining until you build it, then carry on for a bigger score if you like. Your score and best sit big at the top centre, with the autosave state, largest tile and move count at the top left.\n\nYou never lose your progress: the game saves itself after every move, so you can close the page and press Continue later. Want to keep a special board? Press Save to download it as a PNG picture that also holds the whole game, score included. Open that picture with Load, or drop it on the board, to carry on from exactly that position, even on another device. Undo, Save and Load sit under the board, or down the right side on a phone in landscape.\n\nSwipe or drag to slide on touch screens, or use the arrow keys. The red button at the top right switches fullscreen on and off from inside the game, in the menu too, so you can always get back out. A light and a dark theme, one undo for slips, and your best score kept on this device make it a relaxing puzzle for anyone who likes planning ahead.",
+  "howToPlay": "Swipe on the screen, drag with the mouse, or use the arrow keys or W A S D to slide every tile up, down, left or right. Two equal tiles that meet merge into one and add their value to your score, shown big at the top centre. After each move a new 2 or 4 appears. Build the gold 2048 tile to win, then keep going if you want. The game ends when the board is full and nothing can merge. Your game is saved automatically; Save downloads the board as a picture and Load opens it again. Tap the red button at the top right for fullscreen. Press M for sound. Moves, merges, pauses and the end of the game are announced to screen readers.",
   "controls": [
     {
       "input": "← ↑ → ↓ / W A S D",
@@ -19,7 +19,11 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause and resume"
+      "action": "Pause and resume (in fullscreen, Esc leaves fullscreen)"
+    },
+    {
+      "input": "Red button, top right",
+      "action": "Fullscreen on/off, also from the menu"
     },
     {
       "input": "Save / Load buttons",
@@ -39,7 +43,8 @@
     "Lean on two or three directions and avoid the one that drags your big tile out of its corner.",
     "Press Save before a risky plan: if it goes wrong, load the picture and try another way.",
     "Keep the row with your biggest tiles full so it does not shift when you slide sideways.",
-    "Undo only goes back one move, so think before using it."
+    "Undo only goes back one move, so think before using it.",
+    "On a phone, tap the red button top right for fullscreen; tap it again to come back out."
   ],
   "faq": [
     {
@@ -56,11 +61,15 @@
     },
     {
       "question": "Can I play it on my phone or tablet?",
-      "answer": "Yes. Swipe on the screen to slide the tiles; the board fits phones and tablets in portrait and landscape, and Save and Load work there too."
+      "answer": "Yes. Swipe on the screen to slide the tiles; the board fits phones and tablets in portrait and landscape, Undo, Save and Load stay within reach, and the red button top right gives you fullscreen where the browser supports it."
     },
     {
       "question": "Can I undo a move?",
       "answer": "Yes, you can undo your last move with the Undo button, U or Ctrl+Z. It works once per move, so the puzzle stays a challenge."
+    },
+    {
+      "question": "How do I use fullscreen?",
+      "answer": "Tap the red button at the top right: it works in the menu and during the game, and tapping it again (or pressing Esc) leaves fullscreen. On iPhone, where Safari does not offer element fullscreen, the button is hidden."
     }
   ],
   "category": "Puzzle",

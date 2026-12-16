@@ -3,23 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#0b2e28">
   <meta name="description" content="Slide and merge number tiles to reach 2048. Your game saves itself, and you can keep any board as a picture file.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='14' fill='%236a4af0'/%3E%3Crect x='9' y='9' width='16' height='16' rx='4' fill='%23fff'/%3E%3Crect x='27' y='9' width='16' height='16' rx='4' fill='%235fd0b8'/%3E%3Crect x='9' y='27' width='16' height='16' rx='4' fill='%23f4b63f'/%3E%3Crect x='27' y='27' width='16' height='16' rx='4' fill='%23e6e1fb'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 52'%3E%3Crect width='52' height='52' rx='14' fill='%230e4d42'/%3E%3Crect x='9' y='9' width='16' height='16' rx='4' fill='%23fff'/%3E%3Crect x='27' y='9' width='16' height='16' rx='4' fill='%235fd0b8'/%3E%3Crect x='9' y='27' width='16' height='16' rx='4' fill='%23f4b63f'/%3E%3Crect x='27' y='27' width='16' height='16' rx='4' fill='%23e07a2e'/%3E%3C/svg%3E">
   <title>2048 with Save</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="app">
-    <div id="hud" class="hud">
-      <div class="stat"><span class="stat-label">Score</span><span id="score" class="stat-value">0</span></div>
-      <div class="stat"><span class="stat-label">Best</span><span id="best" class="stat-value">0</span></div>
+    <div id="hud-mode">
+      <div class="mode-name" id="hud-mode-name">Autosave on</div>
+      <div class="mode-sub" id="hud-mode-sub">Largest tile 0 · 0 moves</div>
+    </div>
+
+    <div id="scoreboard" aria-label="Score and best score">
+      <div class="sb-side left">
+        <div class="sb-name">Score</div>
+        <div class="sb-score" id="score">0</div>
+      </div>
+      <div class="sb-mid"><span>GOAL</span><span class="sb-goal">2048</span></div>
+      <div class="sb-side right">
+        <div class="sb-name">Best</div>
+        <div class="sb-score" id="best">0</div>
+      </div>
     </div>
 
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -49,6 +63,7 @@
       </button>
     </div>
 
+    <p id="hint">Swipe to slide · Save keeps this board as a picture</p>
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
     <p id="sr-status" class="sr-only" aria-live="polite"></p>
     <input id="file" class="file" type="file" accept="image/png,.png" tabindex="-1" aria-hidden="true">
@@ -56,10 +71,10 @@
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#6a4af0"/><rect x="9" y="9" width="16" height="16" rx="4" fill="#ffffff"/><rect x="27" y="9" width="16" height="16" rx="4" fill="#5fd0b8"/><rect x="9" y="27" width="16" height="16" rx="4" fill="#f4b63f"/><rect x="27" y="27" width="16" height="16" rx="4" fill="#e6e1fb"/><path d="M35 30.5v7m-3.2-3.2 3.2 3.2 3.2-3.2" fill="none" stroke="#6a4af0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#0e4d42"/><rect x="9" y="9" width="16" height="16" rx="4" fill="#ffffff"/><rect x="27" y="9" width="16" height="16" rx="4" fill="#5fd0b8"/><rect x="9" y="27" width="16" height="16" rx="4" fill="#f4b63f"/><rect x="27" y="27" width="16" height="16" rx="4" fill="#e07a2e"/><path d="M35 30.5v7m-3.2-3.2 3.2 3.2 3.2-3.2" fill="none" stroke="#0e4d42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">2048 with Save</h1>
-            <p class="pp-start-lead">Slide the tiles, merge equal numbers and build 2048. Every move is saved.</p>
+            <p class="pp-start-lead">Slide the tiles, merge equal numbers and build the gold 2048 tile. Every move saves itself, and Save keeps any board as a picture you can load later. The red button top-right is fullscreen.</p>
           </div>
         </header>
         <div id="modes" class="pp-modes">
@@ -89,7 +104,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-modal="true" aria-labelledby="ov-name" aria-describedby="ov-text">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#6a4af0"/><rect x="9" y="9" width="16" height="16" rx="4" fill="#ffffff"/><rect x="27" y="9" width="16" height="16" rx="4" fill="#5fd0b8"/><rect x="9" y="27" width="16" height="16" rx="4" fill="#f4b63f"/><rect x="27" y="27" width="16" height="16" rx="4" fill="#e6e1fb"/><path d="M35 30.5v7m-3.2-3.2 3.2 3.2 3.2-3.2" fill="none" stroke="#6a4af0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#0e4d42"/><rect x="9" y="9" width="16" height="16" rx="4" fill="#ffffff"/><rect x="27" y="9" width="16" height="16" rx="4" fill="#5fd0b8"/><rect x="9" y="27" width="16" height="16" rx="4" fill="#f4b63f"/><rect x="27" y="27" width="16" height="16" rx="4" fill="#e07a2e"/><path d="M35 30.5v7m-3.2-3.2 3.2 3.2 3.2-3.2" fill="none" stroke="#0e4d42" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h1 id="ov-name" class="pp-title">2048 with Save</h1>
         </div>
@@ -100,6 +115,5 @@
   </main>
 
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
