@@ -1,4 +1,6 @@
-/* 2048 with Save — PewPlay. Original code, MIT License. */
+/* 2048 with Save — PewPlay. Original code, MIT License.
+   Zero-bar HUD: autosave panel top-left, big scoreboard top-centre,
+   red fullscreen + pause/sound top-right, Undo/Save/Load by the board. */
 (function () {
   'use strict';
 
@@ -8,8 +10,7 @@
   const SLIDE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 110;
   const MAX_TILE = 131072;
 
-  // margini dal bordo (README del template, punto 10)
-  const EDGE = 16, HEAD_X = 24, TOP = 16, GAP = 14, TOOLS_H = 46, TOOLS_GAP = 12, HUD_H = 48;
+  const EDGE = 16, GAP = 14, TOOLS_H = 46, TOOLS_GAP = 12;
 
   const store = {
     get(k, d) { try { const v = localStorage.getItem(GAME_ID + ':' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -20,16 +21,16 @@
   // ── palette delle tessere (testo sempre ≥ 4.5:1 sul colore della tessera) ──
   const PAL = {
     light: {
-      2: ['#ffffff', '#2b2940'], 4: ['#e6e1fb', '#2f2466'], 8: ['#b9ecdf', '#0d4238'], 16: ['#5fd0b8', '#073a31'],
-      32: ['#167a7c', '#ffffff'], 64: ['#1f6fb2', '#ffffff'], 128: ['#3e4fc4', '#ffffff'], 256: ['#6a4af0', '#ffffff'],
-      512: ['#9a3bc9', '#ffffff'], 1024: ['#c42f7d', '#ffffff'], 2048: ['#f4b63f', '#2d1c00'], big: ['#22203a', '#ffffff'],
-      board: '#e4e2ee', cell: '#d4d1e2', bg: '#f7f7fa', text: '#161622', text2: '#5f5f73'
+      2: ['#fffaf0', '#2b3a34'], 4: ['#f6dfae', '#5c4210'], 8: ['#b9ecdf', '#0d4238'], 16: ['#5fd0b8', '#073a31'],
+      32: ['#178a7a', '#ffffff'], 64: ['#1f6fb2', '#ffffff'], 128: ['#2b4fa2', '#ffffff'], 256: ['#b9541a', '#ffffff'],
+      512: ['#b03a5b', '#ffffff'], 1024: ['#c42f7d', '#ffffff'], 2048: ['#f4b63f', '#2d1c00'], big: ['#17352e', '#fffaf0'],
+      board: '#c9dcc9', cell: '#aec9b2', bg: '#f3ecd9', text: '#17352e', text2: '#5d7268'
     },
     dark: {
-      2: ['#2b2a3c', '#ecebf7'], 4: ['#3b3366', '#ece8ff'], 8: ['#1f5248', '#d8f7ef'], 16: ['#2f9e88', '#04201b'],
-      32: ['#167a7c', '#ffffff'], 64: ['#1f6fb2', '#ffffff'], 128: ['#3e4fc4', '#ffffff'], 256: ['#6a4af0', '#ffffff'],
-      512: ['#9a3bc9', '#ffffff'], 1024: ['#c42f7d', '#ffffff'], 2048: ['#f4b63f', '#2d1c00'], big: ['#f2f2f7', '#161622'],
-      board: '#1a1a26', cell: '#252534', bg: '#0a0a0f', text: '#f2f2f7', text2: '#a1a1b3'
+      2: ['#3d5c52', '#f2f7f0'], 4: ['#7a6228', '#fff6dd'], 8: ['#276857', '#d8f7ef'], 16: ['#2f9e88', '#04201b'],
+      32: ['#178a7a', '#ffffff'], 64: ['#1f6fb2', '#ffffff'], 128: ['#2b4fa2', '#ffffff'], 256: ['#b9541a', '#ffffff'],
+      512: ['#b03a5b', '#ffffff'], 1024: ['#c42f7d', '#ffffff'], 2048: ['#f4b63f', '#2d1c00'], big: ['#fffaf0', '#17352e'],
+      board: '#103a32', cell: '#1a4a40', bg: '#0b2e28', text: '#fffaf0', text2: '#c4d8cf'
     }
   };
   const theme = () => (window.PewPlayTheme && PewPlayTheme.get() === 'light' ? 'light' : 'dark');
@@ -38,8 +39,9 @@
   // ── elementi ──
   const $ = id => document.getElementById(id);
   const app = $('app'), boardEl = $('board'), cellsEl = $('cells'), tilesEl = $('tiles'), dropEl = $('drop');
-  const hudEl = $('hud'), scoreEl = $('score'), bestEl = $('best'), toolsEl = $('tools'), topbar = document.querySelector('.topbar');
-  const btnUndo = $('btn-undo'), btnSave = $('btn-save'), btnLoad = $('btn-load'), btnPause = $('btn-pause'), btnSound = $('btn-sound');
+  const modeNameEl = $('hud-mode-name'), modeSubEl = $('hud-mode-sub');
+  const scoreEl = $('score'), bestEl = $('best'), toolsEl = $('tools');
+  const btnUndo = $('btn-undo'), btnSave = $('btn-save'), btnLoad = $('btn-load'), btnPause = $('btn-pause'), btnSound = $('btn-sound'), btnFs = $('btn-fullscreen');
   const startEl = $('start'), overlay = $('overlay'), ovTitle = $('ov-title'), ovText = $('ov-text'), actionsEl = $('actions');
   const toastEl = $('toast'), fileEl = $('file'), recordEl = $('record'), srStatus = $('sr-status');
   const announce = msg => { srStatus.textContent = ''; requestAnimationFrame(() => { srStatus.textContent = msg; }); };
@@ -256,11 +258,16 @@
   }
   function repaintTiles() { cells.forEach(t => { if (t && els.get(t.id)) paint(els.get(t.id), t.v); }); }
 
+  function updateMode() {
+    modeNameEl.textContent = won ? '2048 reached' : 'Autosave on';
+    modeSubEl.textContent = 'Largest tile ' + maxTile().toLocaleString('en-US') + ' · ' + moves + (moves === 1 ? ' move' : ' moves');
+  }
   function updateHud() {
     if (score > best) { best = score; store.set('best', best); }
     scoreEl.textContent = score.toLocaleString('en-US');
     bestEl.textContent = best.toLocaleString('en-US');
     btnUndo.disabled = !undoSnap;
+    updateMode();
   }
   function showGain(n) {
     const g = document.createElement('span');
@@ -271,7 +278,7 @@
     setTimeout(() => g.remove(), 900);
   }
 
-  // ── impaginazione: in colonna (telefono, desktop) o con i pulsanti a lato (telefono in orizzontale) ──
+  // ── impaginazione: HUD in alto, tabellone centrato, strumenti sotto (a lato in orizzontale basso) ──
   const safeProbe = document.createElement('div');
   safeProbe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
   document.body.appendChild(safeProbe);
@@ -281,56 +288,56 @@
   }
   function layout() {
     const W = app.clientWidth, H = app.clientHeight, s = safe();
-    const SIDE_COL = 136, COL_H = HUD_H * 2 + 8 + 16 + TOOLS_H * 3 + 16;
-    const availA = H - TOP - s.t - EDGE - s.b;
-    const bA = Math.floor(Math.min(W - 2 * EDGE - s.l - s.r, availA - HUD_H - GAP - TOOLS_GAP - TOOLS_H, 620));
-    const leftB = HEAD_X + s.l + SIDE_COL + GAP, rightB = GAP + 44 + HEAD_X + s.r;
-    const bB = Math.floor(Math.min(W - leftB - rightB, H - 2 * EDGE - s.t - s.b, 620));
-    const side = bB > bA * 1.12 && H - 2 * EDGE - s.t - s.b >= COL_H;
-    const B = Math.max(160, side ? bB : bA);
-    const g = Math.max(6, Math.round(B * 0.03));
-    geo = { B, g, cs: (B - (N + 1) * g) / N };
-    boardEl.style.width = boardEl.style.height = B + 'px';
-    boardEl.style.setProperty('--cell-size', geo.cs + 'px');
-    boardEl.style.setProperty('--radius', Math.max(6, Math.round(geo.cs * 0.12)) + 'px');
-    boardEl.style.borderRadius = Math.max(12, Math.round(geo.cs * 0.12) + g) + 'px';
-    hudEl.classList.toggle('side', side);
-    toolsEl.classList.toggle('side', side);
-    topbar.style.flexDirection = side ? 'column' : 'row';
-    let bx, by;
-    if (side) {
-      const regionL = leftB, regionR = W - rightB;
-      bx = Math.round(regionL + (regionR - regionL - B) / 2);
-      by = Math.round(EDGE + s.t + (H - 2 * EDGE - s.t - s.b - B) / 2);
-      const colX = Math.max(HEAD_X + s.l, bx - GAP - SIDE_COL - 40);
-      const colY = Math.round(Math.min(Math.max(TOP + s.t, by + B / 2 - COL_H / 2), H - EDGE - s.b - COL_H));
-      hudEl.style.left = colX + 'px'; hudEl.style.top = colY + 'px';
-      toolsEl.style.left = colX + 'px'; toolsEl.style.top = (colY + HUD_H * 2 + 8 + 16) + 'px';
-      toolsEl.style.width = SIDE_COL + 'px';
-      topbar.style.top = 'calc(16px + env(safe-area-inset-top))';
-      topbar.style.right = 'calc(24px + env(safe-area-inset-right))';
+    const portrait = W <= 640;
+    const lowLand = !portrait && H <= 520;
+    let B, bx, by;
+    if (lowLand) {
+      // phone landscape: compact HUD row on top, tools down the right side
+      const topZone = 12 + s.t + 56 + 12;
+      const toolsW = 118;
+      B = Math.floor(Math.min(620, H - topZone - EDGE - s.b, W - toolsW - 64 - s.l - s.r));
+      B = Math.max(160, B);
+      const areaW = W - toolsW - 40 - s.r;
+      bx = Math.round(s.l + Math.max(EDGE, (areaW - B) / 2));
+      by = Math.round(topZone + Math.max(0, (H - topZone - EDGE - s.b - B) / 2));
+      toolsEl.classList.add('side');
+      toolsEl.style.width = toolsW + 'px';
+      toolsEl.style.left = (W - 22 - s.r - toolsW) + 'px';
+      toolsEl.style.top = Math.round(by + B / 2 - (TOOLS_H * 3 + 16) / 2) + 'px';
+      for (const b of toolsEl.children) { b.style.flex = 'none'; b.style.width = toolsW + 'px'; }
     } else {
-      const blockH = HUD_H + GAP + B + TOOLS_GAP + TOOLS_H;
-      const top = Math.round(TOP + s.t + Math.max(0, (availA - blockH) / 2));
+      // desktop/tablet: one HUD row; portrait phone: mode+buttons, then scoreboard
+      const topZone = portrait ? 66 + s.t + 72 + 14 : 18 + s.t + 82 + 16;
+      B = Math.floor(Math.min(620, W - 2 * EDGE - s.l - s.r, H - topZone - TOOLS_GAP - TOOLS_H - 20 - s.b));
+      B = Math.max(160, B);
       bx = Math.round(EDGE + s.l + (W - 2 * EDGE - s.l - s.r - B) / 2);
-      by = top + HUD_H + GAP;
-      hudEl.style.left = Math.max(HEAD_X + s.l, bx) + 'px';
-      hudEl.style.top = top + 'px';
-      topbar.style.top = (top + 2) + 'px';
-      topbar.style.right = Math.max(HEAD_X + s.r, W - bx - B) + 'px';
+      toolsEl.classList.remove('side');
       const tw = Math.min(B, 440);
       toolsEl.style.width = tw + 'px';
       toolsEl.style.left = Math.round(bx + (B - tw) / 2) + 'px';
-      toolsEl.style.top = (by + B + TOOLS_GAP) + 'px';
+      if (portrait) {
+        // tools anchored to the bottom, board centred in the space above
+        const toolsTop = H - 20 - s.b - TOOLS_H;
+        by = Math.round(topZone + Math.max(0, (toolsTop - TOOLS_GAP - topZone - B) / 2));
+        toolsEl.style.top = toolsTop + 'px';
+      } else {
+        const blockH = B + TOOLS_GAP + TOOLS_H;
+        by = Math.round(topZone + Math.max(0, (H - topZone - 20 - s.b - blockH) / 2));
+        toolsEl.style.top = (by + B + TOOLS_GAP) + 'px';
+      }
+      for (const b of toolsEl.children) { b.style.flex = '1 1 0'; b.style.width = ''; }
     }
+    const g = Math.max(6, Math.round(B * 0.03));
+    geo = { B, g, cs: (B - (N + 1) * g) / N };
+    boardEl.style.width = boardEl.style.height = B + 'px';
     boardEl.style.left = bx + 'px';
     boardEl.style.top = by + 'px';
+    boardEl.style.setProperty('--cell-size', geo.cs + 'px');
+    boardEl.style.setProperty('--radius', Math.max(6, Math.round(geo.cs * 0.12)) + 'px');
+    boardEl.style.borderRadius = Math.max(10, Math.round(geo.cs * 0.12) + g) + 'px';
     toastEl.style.top = (by + B - 72) + 'px';
     toastEl.style.left = (bx + 12) + 'px';
     toastEl.style.width = (B - 24) + 'px';
-    hudEl.classList.toggle('tight', !side && W - 2 * HEAD_X - s.l - s.r < 330);
-    for (const b of toolsEl.children) b.style.flex = side ? 'none' : '1 1 0';
-    for (const b of toolsEl.children) b.style.width = side ? SIDE_COL + 'px' : '';
     // celle vuote e tessere
     cellsEl.textContent = '';
     for (let i = 0; i < N * N; i++) {
@@ -617,7 +624,7 @@
     $('art-load').innerHTML =
       '<g transform="rotate(-6 48 45)"><rect x="18" y="14" width="60" height="62" rx="8" fill="' + P.bg + '" stroke="' + P.cell + '" stroke-width="2"/>' +
       miniBoard([2, 4, 8, 0, 16, 32, 0, 0, 64, 0, 0, 0, 0, 0, 0, 2], 26, 24, 44, false) + '</g>' +
-      '<path d="M86 45h16m-6-6 6 6-6 6" fill="none" stroke="#6a4af0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M86 45h16m-6-6 6 6-6 6" fill="none" stroke="#147a6b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
       miniBoard([2, 4, 8, 0, 16, 32, 0, 0, 64, 0, 0, 0, 0, 0, 0, 2], 108, 23, 44, false);
   }
 
@@ -625,6 +632,7 @@
   const KEYS = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 };
   document.addEventListener('keydown', e => {
     const onButton = e.target && e.target.tagName === 'BUTTON';
+    if (e.code === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
     if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { setSound(!soundOn); return; }
     if (!startEl.classList.contains('hidden')) return;          // schermata iniziale: tastiera ai pulsanti
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
@@ -672,6 +680,38 @@
   press(btnLoad, openFile);
   press(btnPause, () => { if (state === 'playing') pause(); else if (state === 'paused') resume(); });
   press(btnSound, () => setSound(!soundOn));
+
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    const el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  let fsChangingUntil = 0;
+  function syncFs() {
+    fsChangingUntil = Date.now() + 800;   // il blur del cambio fullscreen non deve mettere in pausa
+    btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen');
+    layout();
+  }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  press(btnFs, () => {
+    fsChangingUntil = Date.now() + 800;
+    try {
+      let pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        const el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(() => btnFs.classList.add('hidden'));
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+  for (const b of [btnPause, btnSound, btnFs]) b.addEventListener('pointerdown', e => e.stopPropagation());
   fileEl.addEventListener('change', () => { openingFile = false; loadFile(fileEl.files && fileEl.files[0]); });
 
   // trascina un file salvato sulla pagina per caricarlo
@@ -689,7 +729,7 @@
   });
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (state !== 'menu') persist(); pause(); } });
-  window.addEventListener('blur', () => { if (!openingFile) pause(); });
+  window.addEventListener('blur', () => { if (!openingFile && Date.now() > fsChangingUntil) pause(); });
   window.addEventListener('focus', () => { setTimeout(() => { openingFile = false; }, 300); });
   window.addEventListener('pagehide', () => { if (state !== 'menu') persist(); });
   window.addEventListener('resize', layout);
@@ -710,6 +750,7 @@
       scoreEl.textContent = score.toLocaleString('en-US');
       bestEl.textContent = Math.max(best, score).toLocaleString('en-US');
       btnUndo.disabled = true;
+      updateMode();
       return true;
     },
     state() {
