@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "2048 with Save",
-  "description": "Slide and merge number tiles to reach 2048. Every move saves itself, and you can keep any board as a picture file to load later.",
-  "about": "2048 with Save is a calm number puzzle on a 4x4 board, played on a deep teal table. Every slide moves all the tiles at once, and two tiles with the same number merge into one worth their sum, climbing from cream and mint through teal and blue to the gold 2048 tile. Keep combining until you build it, then carry on for a bigger score if you like. Your score and best sit big at the top centre, with the autosave state, largest tile and move count at the top left.\n\nYou never lose your progress: the game saves itself after every move, so you can close the page and press Continue later. Want to keep a special board? Press Save to download it as a PNG picture that also holds the whole game, score included. Open that picture with Load, or drop it on the board, to carry on from exactly that position, even on another device. Undo, Save and Load sit under the board, or down the right side on a phone in landscape.\n\nSwipe or drag to slide on touch screens, or use the arrow keys. The red button at the top right switches fullscreen on and off from inside the game, in the menu too, so you can always get back out. A light and a dark theme, one undo for slips, and your best score kept on this device make it a relaxing puzzle for anyone who likes planning ahead.",
-  "howToPlay": "Swipe on the screen, drag with the mouse, or use the arrow keys or W A S D to slide every tile up, down, left or right. Two equal tiles that meet merge into one and add their value to your score, shown big at the top centre. After each move a new 2 or 4 appears. Build the gold 2048 tile to win, then keep going if you want. The game ends when the board is full and nothing can merge. Your game is saved automatically; Save downloads the board as a picture and Load opens it again. Tap the red button at the top right for fullscreen. Press M for sound. Moves, merges, pauses and the end of the game are announced to screen readers.",
+  "seoTitle": "2048 with Save: Save and Load Your Game Online",
+  "description": "2048 with Save is a free online number puzzle that autosaves every move and lets you keep any board as a picture file to load later.",
+  "about": "2048 with Save is a calm number puzzle on a 4x4 board, played on a deep teal table. Every slide moves all the tiles at once, and two tiles with the same number merge into one worth their sum, climbing from cream and mint through teal and blue to the gold 2048 tile. Keep combining until you build it, then carry on for a bigger score if you like. Your score and best sit big at the top centre, with the autosave state, largest tile and move count at the top left.\n\nYou never lose your progress: the game saves itself after every move, so you can close the page and press Continue later. Want to keep a special board? Press Save to download it as a PNG picture that also holds the whole game, score included. Open that picture with Load, or drop it on the board, to carry on from exactly that position, even on another device. Undo, Save and Load sit under the board, or down the right side on a phone in landscape.\n\nSwipe or drag to slide on touch screens, or use the arrow keys. One undo for slips and your best score kept on this device make it a relaxing puzzle for anyone who likes planning ahead.",
+  "howToPlay": "In 2048 with Save, your goal is to build the 2048 tile on a 4x4 board. Swipe, drag with the mouse, or use the arrow keys or W A S D to slide every tile up, down, left or right. When two equal tiles meet, they merge into one and their value is added to your score. A new 2 or 4 appears after each move.\n\nYou win by building the gold 2048 tile, and you can keep going for a higher score. The game ends when the board is full and nothing can merge. One undo is available per move, and your best score is kept on this device. The game saves itself automatically. The Save button downloads the board as a picture, and Load opens that picture again. M turns sound on or off.",
   "controls": [
     {
       "input": "← ↑ → ↓ / W A S D",
@@ -43,10 +44,13 @@
     "Lean on two or three directions and avoid the one that drags your big tile out of its corner.",
     "Press Save before a risky plan: if it goes wrong, load the picture and try another way.",
     "Keep the row with your biggest tiles full so it does not shift when you slide sideways.",
-    "Undo only goes back one move, so think before using it.",
-    "On a phone, tap the red button top right for fullscreen; tap it again to come back out."
+    "Undo only goes back one move, so think before using it."
   ],
   "faq": [
+    {
+      "question": "How do you play 2048 with Save?",
+      "answer": "Slide all the tiles on the 4x4 board with swipes, mouse drags or arrow keys. Matching numbers merge into their sum. Plan your moves to reach the 2048 tile before the board fills up with no merges left."
+    },
     {
       "question": "Is 2048 with Save free to play?",
       "answer": "Yes. It is completely free and runs in your browser with no sign-up or download."
@@ -61,7 +65,7 @@
     },
     {
       "question": "Can I play it on my phone or tablet?",
-      "answer": "Yes. Swipe on the screen to slide the tiles; the board fits phones and tablets in portrait and landscape, Undo, Save and Load stay within reach, and the red button top right gives you fullscreen where the browser supports it."
+      "answer": "Yes. Swipe on the screen to slide the tiles; the board fits phones and tablets in portrait and landscape, and Undo, Save and Load stay within reach."
     },
     {
       "question": "Can I undo a move?",
